@@ -21,10 +21,6 @@
   </p>
 </div>
 
-<p align="center">
-  <img src="docs/assets/images/readme-screenshot.png" alt="Screenshot">
-</p>
-
 ## Documentation
 
 For detailed documentation, see [https://postmodern-templates.github.io/helm-deploy-template/](https://postmodern-templates.github.io/helm-deploy-template/).
