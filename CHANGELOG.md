@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1 (2026-12-07)
+
+### Fixes
+
+- sync root copier.yml with the template's question set (#205)
+- track helmfile with Renovate (#207)
+
 ## 0.4.0 (2026-11-20)
 
 ### Breaking Changes
