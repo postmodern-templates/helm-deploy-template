@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.2 (2026-12-07)
+
+### Features
+
+- let projects skip Renovate PRs for parent-template dependencies ([postmodern-templates/repo-template#1389](https://github.com/postmodern-templates/repo-template/issues/1389))
+
+### Fixes
+
+- configure rumdl for 0.3's list spacing and pre-Knope changelogs ([postmodern-templates/repo-template#1391](https://github.com/postmodern-templates/repo-template/issues/1391))
+
 ## 0.4.1 (2026-12-07)
 
 ### Fixes
