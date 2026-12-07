@@ -16,7 +16,8 @@
       "contributions": [
         "maintenance",
         "code",
-        "infra"
+        "infra",
+        "doc"
       ]
     }
   ]
