@@ -1,7 +1,7 @@
 steps:
   - task: KubeloginInstaller@0
     displayName: Install Kubelogin
-  - task: AzureCLI@2
+  - task: AzureCLI@3
     displayName: Authenticate to AKS
     inputs:
       azureSubscription: ${{ parameters.ServiceConnection }}

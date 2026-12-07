@@ -9,7 +9,7 @@ steps:
     displayName: Mise Install
   - bash: mise install
     displayName: Mise Tool Install
-  - task: AzureCLI@2
+  - task: AzureCLI@3
     displayName: Helmfile Sync
     inputs:
       azureSubscription: ${{ parameters.ServiceConnection }}
