@@ -369,11 +369,8 @@ developer_platform:
     unless you need Azure DevOps.
   ask: "{{ not project_initialized }}"
   choices:
-    GitHub:
-      value: GitHub
-      validator: Not Currently Implemented
-    Azure DevOps:
-      value: Azure DevOps
+    - GitHub
+    - Azure DevOps
   default: GitHub
 
 repo_setup_actions:
@@ -490,11 +487,8 @@ project_type:
     Standard for a repo that deploys a Helmfile; Template for a child Copier template.
   ask: "{{ not project_initialized }}"
   choices:
-    Standard:
-      value: Standard
-      validator: Not Yet Implemented
-    Template:
-      value: Template
+    - Standard
+    - Template
   default: Standard
 
 # Defaults to no on a new copy (most templates are leaf templates) and to yes for an
@@ -609,6 +603,70 @@ code_coverage:
   help: Publish code coverage through Codecov (GitHub) or Azure Pipelines (Azure DevOps). This publishes a Cobertura coverage.xml from the repo root; your test command produces it.
   default: false
 # endregion Questions
+
+# region Helm Deploy Questions
+# Define the Kubernetes environments offered as deployment targets here; see the docs
+# for how to configure them. List an environment below any environment it depends on.
+# A leaf template's copier.yml has no project_type question, and every project it creates
+# is Standard, so a missing project_type counts as Standard.
+k8s_envs:
+  type: json
+  help: Choose k8s environments this repo should deploy to.
+  multiselect: true
+  choices:
+    # Azure DevOps-deployed Azure Kubernetes Service Example Part 1
+    - id: region1-dev(app)
+      depends_on: NoDependency
+      deployment_env: dev
+      k8s_type: aks
+      aks_resource_group: region1-dev-rg
+      azdo_service_connection: Dev Connection
+      azdo_pool_type: hosted
+      azdo_pool_name: ubuntu-latest
+    # Azure DevOps-deployed Azure Kubernetes Service Example Part 2
+    - id: region1-prd(app)
+      depends_on: region1-dev(app)
+      deployment_env: prd
+      k8s_type: aks
+      aks_resource_group: region1-prd-rg
+      azdo_service_connection: Prod Connection
+      azdo_pool_type: hosted
+      azdo_pool_name: ubuntu-latest
+    # Azure DevOps-deployed Azure Kubernetes Service Example Part 3
+    - id: region2-dev(app)
+      depends_on: NoDependency
+      deployment_env: dev
+      k8s_type: aks
+      aks_resource_group: region2-dev-rg
+      azdo_service_connection: Dev Connection
+      azdo_pool_type: hosted
+      azdo_pool_name: ubuntu-latest
+    # Azure DevOps-deployed Azure Kubernetes Service Example Part 4
+    - id: region2-prd(app)
+      depends_on: region2-dev(app)
+      deployment_env: prd
+      k8s_type: aks
+      aks_resource_group: region2-prd-rg
+      azdo_service_connection: Prod Connection
+      azdo_pool_type: hosted
+      azdo_pool_name: ubuntu-latest
+    # Azure DevOps-deployed Standard Kubernetes Example Part 1
+    - id: kind-dev(static-site)
+      depends_on: NoDependency
+      deployment_env: DEV
+      k8s_type: standard
+      azdo_pool_type: private
+      azdo_pool_name: Self-Hosted
+    # Azure DevOps-deployed Standard Kubernetes Example Part 2
+    - id: kind-prd(static-site)
+      depends_on: kind-dev(static-site)
+      deployment_env: PRD
+      k8s_type: standard
+      azdo_pool_type: private
+      azdo_pool_name: Self-Hosted
+  default: []
+  when: "{{ project_type | default('Standard') == 'Standard' }}"
+# endregion Helm Deploy Questions
 
 # region Post-Question Computed Values
 using_github:
@@ -1103,6 +1161,22 @@ _tasks:
       --org https://dev.azure.com/{{ azdo_org }}/
       --project "{{ azdo_project }}"
     when: *when_copy_set_repo_settings_azdo
+
+  # Creates Azure Pipeline for deploy, which runs only when started by hand
+  - command: >-
+      az pipelines create
+      --name "[{{ repo_name }}] Deploy (Manual) - Helmfile Sync"
+      --repository {{ repo_name }}
+      --repository-type tfsgit
+      --branch main
+      --yml-path .azurepipelines/deploy.yml
+      --skip-first-run true
+      --org https://dev.azure.com/{{ azdo_org }}/
+      --project "{{ azdo_project }}"
+    when: |-
+      {%- if _copier_operation == 'copy' and should_set_repo_settings and using_azdo and project_type | default('Standard') == 'Standard' -%}
+        true
+      {%- endif %}
 
   # Applies .github/settings.yml with gh-settings, which mise.toml pins: the repo
   # settings, labels, branch protection ruleset, Actions settings, and, with GitHub
