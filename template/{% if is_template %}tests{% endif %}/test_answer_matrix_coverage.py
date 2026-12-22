@@ -11,7 +11,8 @@ import warnings
 from pathlib import Path
 
 import yaml
-from answer_matrix import ANSWER_MATRIX, COVERAGE_EXEMPT_QUESTIONS
+from answer_matrix import COVERAGE_EXEMPT_QUESTIONS
+from conftest import OFFERED_ANSWERS
 
 
 def _load_questions(template_source: Path) -> dict:
@@ -80,6 +81,8 @@ def _answered_choices(question: dict, answers: list) -> set:
 def test_answer_matrix_covers_all_choices(template_source):
     """Verify every choice of every question is exercised somewhere in ANSWER_MATRIX.
 
+    Only entries on a platform this template offers count (see OFFERED_ANSWERS).
+
     A question with N choices answered with only one leaves the other N-1 paths it gates
     (`when:` and `{% if %}` branches on that value) unrendered by this suite, and
     nothing else would notice.
@@ -93,7 +96,7 @@ def test_answer_matrix_covers_all_choices(template_source):
         if not choices:
             continue
         answered = _answered_choices(
-            question, [combo[name] for combo in ANSWER_MATRIX if name in combo]
+            question, [combo[name] for combo in OFFERED_ANSWERS if name in combo]
         )
         missing = choices - answered
         if missing:
@@ -113,7 +116,7 @@ def test_warn_on_unanswered_required_questions(template_source):
     the question, without failing a second time.
     """
     questions = _load_questions(template_source)
-    answered_keys = {key for combo in ANSWER_MATRIX for key in combo}
+    answered_keys = {key for combo in OFFERED_ANSWERS for key in combo}
     for name, question in questions.items():
         if question.get("when") is False:  # a computed value, never asked or "missing"
             continue
