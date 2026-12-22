@@ -316,7 +316,11 @@ def test_update_from_prerelease(prerelease_source, tmp_path):
     prerelease: the project already has the one the prerelease shipped.
     """
     dest = tmp_path / "out"
-    answers = next(entry for entry in RENDERABLE_ANSWERS if entry.get("releases", True))
+    answers = next(
+        (entry for entry in RENDERABLE_ANSWERS if entry.get("releases", True)), None
+    )
+    if answers is None:
+        pytest.skip("no entry this source renders publishes releases")
     _render(prerelease_source, dest, answers, vcs_ref=PRERELEASE_TAG)
     _git_init_repo(dest)
     _git_commit_all(dest, "initial render")
@@ -355,7 +359,11 @@ def test_update_from_release_line(release_lines_source, tmp_path):
     nothing from before the line.
     """
     dest = tmp_path / "out"
-    answers = next(entry for entry in RENDERABLE_ANSWERS if entry.get("releases", True))
+    answers = next(
+        (entry for entry in RENDERABLE_ANSWERS if entry.get("releases", True)), None
+    )
+    if answers is None:
+        pytest.skip("no entry this source renders publishes releases")
     _render(release_lines_source, dest, answers, vcs_ref=LINE_RELEASE_TAG)
     _git_init_repo(dest)
     _git_commit_all(dest, "initial render")

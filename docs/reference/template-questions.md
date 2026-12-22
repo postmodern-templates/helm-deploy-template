@@ -102,19 +102,13 @@ An existing Template project keeps both platforms. To drop Azure DevOps, update 
 
 ## `releases`: Yes / No
 
-Asked only for `Standard`: whether the project publishes versioned releases. A Template project
-always does.
-
-- **Yes** (the default) sets up the release tooling: [Knope](https://knope.tech/),
-  `CHANGELOG.md`, the release workflows or pipeline, and the
-  [`lifecycle`](#lifecycle-pre-alpha-alpha-beta-stable-inactive) question.
-- **No** leaves all of that out, for a repo that deploys or configures something instead of
-  shipping it, such as one that runs a Helmfile against a cluster. An existing project that
-  answers no loses its release tooling on that update; on Azure DevOps,
-  `mise run migrate-azdo-pipeline-names` then deletes the release pipeline's registration.
-
-A template whose projects never release, such as one for deployment repos, can stop asking:
-in its `copier.yml`, set the question's `default: false` and `when: false`.
+Not asked. A Standard project deploys a Helmfile and publishes nothing, so it never releases; a
+Template project always does. This template's `copier.yml` sets the question's `when: false`,
+with a default of yes for a Template project and no for a Standard one. A Standard project
+leaves out the release tooling: [Knope](https://knope.tech/), `CHANGELOG.md`, the release
+workflows or pipeline, and the [`lifecycle`](#lifecycle-pre-alpha-alpha-beta-stable-inactive)
+question. An existing Standard project loses that tooling on its next update; on Azure DevOps,
+`mise run migrate-azdo-pipeline-names` then deletes the release pipeline's registration.
 
 ## `project_visibility`: Public / Private
 

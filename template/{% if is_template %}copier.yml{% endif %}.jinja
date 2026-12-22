@@ -760,16 +760,15 @@ template_offers_azdo:
 {%- endif %}
 {%- raw %}
 
-# A Template project always releases, so this asks only for a Standard project (and a
-# leaf template's copier.yml, which has no project_type, asks every project). A template
-# whose projects never release, such as one for deployment repos, sets `default: false`
-# and `when: false` here.
+# Never asked: a Standard project deploys a Helmfile and publishes nothing, so it never
+# releases, and a Template project always does. A leaf template's copier.yml has no
+# project_type, and every project it creates is Standard.
 releases:
   type: bool
   help: |-
     Does this project publish versioned releases? No leaves out the release tooling (Knope, CHANGELOG.md, the release workflow or pipeline, and the lifecycle question), for a repo that deploys or configures something instead of shipping it.
-  default: true
-  when: "{{ project_type | default('Standard') == 'Standard' }}"
+  default: "{{ project_type | default('Standard') != 'Standard' }}"
+  when: false
 
 project_name:
   type: str

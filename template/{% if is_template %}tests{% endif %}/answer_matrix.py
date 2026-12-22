@@ -104,7 +104,7 @@ ANSWER_MATRIX = [
         },
     },
     {
-        "id": "github-standard-private-none-docs-site-stable",
+        "id": "github-standard-private-none-docs-site",
         **COMMON,
         "developer_platform": "GitHub",
         "github_username": "octocat",
@@ -112,7 +112,8 @@ ANSWER_MATRIX = [
         "project_visibility": "Private",
         "license": "None",
         "zensical_target": "docs-site Directory in Repo",
-        "lifecycle": "Stable",
+        "releases": False,
+        "_old_tag_overrides": {"lifecycle": "Stable"},
         "code_coverage": True,
         # Explicit, since it's also the default, so the coverage test sees both choices.
         "secrets_store": "Platform Secrets",
@@ -145,7 +146,10 @@ ANSWER_MATRIX = [
         "lifecycle": "Beta",
     },
     {
-        "id": "github-standard-public-none-ghpages-inactive",
+        # The only GitHub Pages Standard entry, so its site has one version and deploys
+        # without mike. _old_tag_overrides copies it at the last release as a releasing
+        # project, so the update has to remove mike along with the release tooling.
+        "id": "github-standard-public-none-ghpages",
         **COMMON,
         "developer_platform": "GitHub",
         "github_username": "octocat",
@@ -153,7 +157,8 @@ ANSWER_MATRIX = [
         "project_visibility": "Public",
         "license": "None",
         "zensical_target": "GitHub Pages",
-        "lifecycle": "Inactive",
+        "releases": False,
+        "_old_tag_overrides": {"lifecycle": "Inactive"},
         "agent_instructions": False,
         # The only entry that keeps Renovate on the parent's dependencies; every other
         # entry is a new copy, which defaults to no.
@@ -163,30 +168,11 @@ ANSWER_MATRIX = [
         "template_update_alerts": False,
     },
     {
-        # The only GitHub Pages entry without releases, so its site has one version and
-        # deploys without mike. The last release doesn't ask `releases` and requires
-        # `lifecycle`, so _old_tag_overrides copies it as a releasing Alpha project, and
-        # the update has to remove mike along with the release tooling.
-        "id": "github-standard-public-none-ghpages-noreleases",
-        **COMMON,
-        "developer_platform": "GitHub",
-        "github_username": "octocat",
-        "project_type": "Standard",
-        "project_visibility": "Public",
-        "license": "None",
-        "zensical_target": "GitHub Pages",
-        "releases": False,
-        "_old_tag_overrides": {
-            "lifecycle": "Alpha",
-            "releases": False,
-        },
-    },
-    {
-        # The only GitHub entries without a docs site and at Alpha, so a template whose
-        # projects are always on GitHub, which skips the Azure DevOps entries, still
-        # covers every zensical_target and lifecycle choice. The last release doesn't
-        # accept zensical_target None, so _old_tag_overrides copies it with a docs site.
-        "id": "github-standard-private-none-nodocs-alpha",
+        # The only GitHub entry without a docs site, so a template whose projects are
+        # always on GitHub, which skips the Azure DevOps entries, still covers every
+        # zensical_target choice. The last release doesn't accept zensical_target None,
+        # so _old_tag_overrides copies it with a docs site.
+        "id": "github-standard-private-none-nodocs",
         **COMMON,
         "developer_platform": "GitHub",
         "github_username": "octocat",
@@ -194,8 +180,11 @@ ANSWER_MATRIX = [
         "project_visibility": "Private",
         "license": "None",
         "zensical_target": "None",
-        "_old_tag_overrides": {"zensical_target": "docs-site Directory in Repo"},
-        "lifecycle": "Alpha",
+        "releases": False,
+        "_old_tag_overrides": {
+            "lifecycle": "Alpha",
+            "zensical_target": "docs-site Directory in Repo",
+        },
     },
     {
         # The Azure DevOps entry that reads secrets from Azure Key Vault; see the GitHub
@@ -218,10 +207,8 @@ ANSWER_MATRIX = [
         },
     },
     {
-        # The Azure DevOps Standard entry that publishes releases, so a Standard
-        # project's release-line wiring and docs render on both platforms, and the only
-        # Azure DevOps entry with Platform Secrets.
-        "id": "azdo-standard-private-docs-site-stable",
+        # The only Azure DevOps entry with Platform Secrets.
+        "id": "azdo-standard-private-docs-site",
         **COMMON,
         "developer_platform": "Azure DevOps",
         "azdo_org": "test-org",
@@ -230,17 +217,16 @@ ANSWER_MATRIX = [
         "project_visibility": "Private",
         "license": "None",
         "zensical_target": "docs-site Directory in Repo",
-        "lifecycle": "Stable",
+        "releases": False,
+        "_old_tag_overrides": {"lifecycle": "Stable"},
         "k8s_envs": K8S_ENVS,
         "secrets_store": "Platform Secrets",
     },
     {
-        # The Azure DevOps entry that doesn't publish releases, so it has no lifecycle,
-        # and the only one with no docs site. The last release doesn't ask `releases`,
-        # requires `lifecycle`, and has no None zensical_target, so _old_tag_overrides
-        # copies it as a releasing Alpha project with docs-site, and the update has to
-        # remove the release tooling and the docs site.
-        "id": "azdo-standard-private-nodocs-noreleases",
+        # The only Azure DevOps entry with no docs site. The last release has no None
+        # zensical_target, so _old_tag_overrides copies it with docs-site, and the
+        # update has to remove the release tooling and the docs site.
+        "id": "azdo-standard-private-nodocs",
         **COMMON,
         "developer_platform": "Azure DevOps",
         "azdo_org": "test-org",
@@ -256,7 +242,6 @@ ANSWER_MATRIX = [
         "template_update_alerts": False,
         "_old_tag_overrides": {
             "lifecycle": "Alpha",
-            "releases": False,
             "secrets_store": "Azure Key Vault",
             "zensical_target": "docs-site Directory in Repo",
         },
@@ -376,4 +361,8 @@ COVERAGE_EXEMPT_QUESTIONS = {
     # Azure DevOps API calls); they don't change rendered files, and this suite skips
     # tasks. COMMON sets "None" everywhere to keep the tests offline.
     "repo_setup_actions",
+    # Asked only for a Template project here, since a Standard one never releases; the
+    # three Template entries cover Pre-Alpha, Alpha, and Beta. Stable and Inactive only
+    # change the README's notice text, which the parent template's suite covers.
+    "lifecycle",
 }
