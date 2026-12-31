@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.4 (2026-12-31)
+
+### Features
+
+- update versions that renovate: comments mark in src/'s YAML (#221)
+
 ## 0.4.3 (2026-12-25)
 
 ### Features
