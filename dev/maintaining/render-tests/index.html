@@ -1708,6 +1708,10 @@ lists combinations the questions' validators must reject.</p>
 <td>Renovate's parent-dependencies rule lists every dependency the template pins</td>
 </tr>
 <tr>
+<td><code>test_renovate_reads_src_markers</code></td>
+<td>Renovate's <code>src/</code> marker manager covers every YAML and <code>.yaml.gotmpl</code> file in <code>src/</code> (in a Template project, <code>template/</code>'s <code>src/</code>) and no workflow, and reads a marker's fields and the version below it</td>
+</tr>
+<tr>
 <td><code>test_no_release_tooling_without_releases</code></td>
 <td>A project that doesn't publish releases gets no release tooling, no mike, and no maintenance-line wiring or docs</td>
 </tr>
