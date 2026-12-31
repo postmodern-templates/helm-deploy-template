@@ -87,6 +87,15 @@ Build your own template from this one; it can keep receiving this template's upd
 - Dependency updates via [Renovate](https://www.mend.io/renovate/), run by a self-hosted scheduled pipeline
 {%- endif %}
 - `mise run renovate-lookup`, a local Renovate dry run that shows which dependencies it detects before you push
+- Renovate updates each Helm chart version in `src/helmfile.yaml.gotmpl`, plus any other version in `src/`'s YAML and `.yaml.gotmpl` files that a `renovate:` comment on the line above marks, such as an image tag in a values file:
+
+    ```yaml
+    image:
+      # renovate: datasource=docker depName=nginx versioning=docker
+      tag: "1.27.0"
+    ```
+
+    After `depName`, a marker takes the optional fields `packageName`, `versioning`, `extractVersion`, and `registryUrl`, in that order. `versioning` defaults to `semver-coerced`; set `versioning=docker` for an image tag.
 - Locked tool installs: `mise.lock` records each mise tool's download and checksum, CI installs with `--locked`, and each Renovate PR is relocked before it's validated{% if is_template and covers_azdo %} (by a workflow on GitHub, by Renovate's own run on Azure DevOps){% endif %}
 - A monthly repo health check that link-checks the whole repo and checks each pinned tool version against [OSV.dev](https://osv.dev/) with `mise audit`
 {%- if covers_github %}

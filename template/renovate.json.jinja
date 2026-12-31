@@ -522,6 +522,24 @@
       "versioningTemplate": "pep440"
     },
     {%- endif %}
+    {#- Helmfile's own manager updates each release's chart version; this one updates
+        any other pin in src/, such as an image tag in a values file, that a
+        "# renovate: datasource=... depName=..." comment on the line above marks. #}
+    {
+      "description": "Manager for version pins in src/'s YAML files that a renovate: comment on the line above marks",
+      "customType": "regex",
+      "managerFilePatterns": [
+        {%- if is_template %}
+        {% raw %}"/^template/(?:{%.*%})?src(?:{%.*%})?/.+\\.ya?ml(?:\\.gotmpl)?(?:{%.*%})?(?:\\.jinja)?$/"{% endraw %}
+        {%- else %}
+        "/^src/.+\\.ya?ml(?:\\.gotmpl)?$/"
+        {%- endif %}
+      ],
+      "matchStrings": [
+        "#\\s*renovate: datasource=(?<datasource>[a-z-.]+?) depName=(?<depName>[^\\s]+?)(?: (?:lookupName|packageName)=(?<packageName>[^\\s]+?))?(?: versioning=(?<versioning>[^\\s]+?))?(?: extractVersion=(?<extractVersion>[^\\s]+?))?(?: registryUrl=(?<registryUrl>[^\\s]+?))?[ \\t]*\\r?\\n[ \\t]*(?:- )?[\\w.-]+:[ \\t]*[\"']?(?<currentValue>[^\"'\\s#]+)[\"']?"
+      ],
+      "versioningTemplate": {% raw %}"{{#if versioning}}{{{versioning}}}{{else}}semver-coerced{{/if}}"{% endraw %}
+    },
     {
       "description": "Manager for git-sourced pipx tools; loose versioning, since a fork tag like 2.2.0+zensical-0.1.0 keeps its real version in build metadata, which semver ignores",
       "customType": "regex",

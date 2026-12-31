@@ -475,6 +475,75 @@ def test_renovate_parent_dependencies_listed(rendered, template_source, answers)
     assert not missing, f"add these to renovate.json.jinja's rule: {missing}"  # noqa: S101
 
 
+def _renovate_regex(pattern: str) -> re.Pattern:
+    """Compile one of Renovate's JavaScript regexes with Python's re.
+
+    Returns:
+        The pattern without a file pattern's enclosing slashes, with each named group
+        in Python's (?P<name>) spelling.
+
+    """
+    if len(pattern) > 1 and pattern.startswith("/") and pattern.endswith("/"):
+        pattern = pattern[1:-1]
+    return re.compile(pattern.replace("(?<", "(?P<"))
+
+
+_SRC_MARKER_SAMPLE = (
+    "image:\n"
+    "  # renovate: datasource=docker depName=nginx versioning=docker\n"
+    '  tag: "1.27.0"\n'
+)
+
+
+@pytest.mark.parametrize("answers", rendered_params())
+def test_renovate_reads_src_markers(rendered, template_source, answers):
+    """Verify Renovate's src/ marker manager covers src/'s YAML and reads a marker.
+
+    The manager's file patterns have to match every YAML and .yaml.gotmpl file in src/,
+    and no workflow; its match string has to read a marker's fields and the version on
+    the line below it. A Template project's manager reads template/'s src/ instead, by
+    its gated name and by the folded name a leaf child's copy gives it.
+    """
+    config = json.loads((rendered / "renovate.json").read_text(encoding="utf-8"))
+    manager = next(
+        m for m in config["customManagers"] if "src/'s YAML" in m["description"]
+    )
+    patterns = [_renovate_regex(p) for p in manager["managerFilePatterns"]]
+    if answers["project_type"] == "Template":
+        base = template_source
+        src_dirs = [
+            d
+            for d in (base / "template").iterdir()
+            if d.is_dir() and _strip_gates(d.name) == "src"
+        ]
+    else:
+        base = rendered
+        src_dirs = [rendered / "src"]
+    paths = [
+        p.relative_to(base).as_posix()
+        for d in src_dirs
+        for p in d.rglob("*")
+        if p.is_file() and re.search(r"\.ya?ml", p.name)
+    ]
+    if answers["project_type"] == "Template":
+        paths += [_strip_gates(p) for p in paths]
+    # S101: `assert` is the normal, expected way to fail a pytest test.
+    assert paths, "no YAML files found in src/"  # noqa: S101
+    unmatched = [p for p in paths if not any(pat.search(p) for pat in patterns)]
+    assert not unmatched, unmatched  # noqa: S101
+    workflow = ".github/workflows/pr-validation.yml"
+    assert not any(pat.search(workflow) for pat in patterns)  # noqa: S101
+    match = _renovate_regex(manager["matchStrings"][0]).search(_SRC_MARKER_SAMPLE)
+    assert match is not None  # noqa: S101
+    fields = {k: v for k, v in match.groupdict().items() if v is not None}
+    assert fields == {  # noqa: S101
+        "datasource": "docker",
+        "depName": "nginx",
+        "versioning": "docker",
+        "currentValue": "1.27.0",
+    }
+
+
 @pytest.mark.parametrize(
     "answers", rendered_params(lambda entry: not entry.get("releases", True))
 )
